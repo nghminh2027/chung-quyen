@@ -1,0 +1,35 @@
+{
+  "updated_at": "2026-12-14T15:00:00+07:00",
+  "market_status": "closed",
+  "source": "sample_initial",
+  "items": {
+    "ACB": {
+      "ref": 25.0,
+      "ceiling": 26.75,
+      "floor": 23.25,
+      "last": 25.4,
+      "vol": 4520100
+    },
+    "TCB": {
+      "ref": 23.8,
+      "ceiling": 25.45,
+      "floor": 22.15,
+      "last": 24.1,
+      "vol": 6120500
+    },
+    "FPT": {
+      "ref": 146.5,
+      "ceiling": 156.7,
+      "floor": 136.3,
+      "last": 148.0,
+      "vol": 2150300
+    },
+    "VPB": {
+      "ref": 19.5,
+      "ceiling": 20.85,
+      "floor": 18.15,
+      "last": 19.35,
+      "vol": 8940200
+    }
+  }
+}
