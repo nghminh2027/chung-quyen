@@ -7,7 +7,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{--bg:#0b0f17;--p:#121926;--p2:#18212f;--ln:#243044;--tx:#e6ebf4;--mu:#8795ad;--g:#22c55e;--r:#ef4444;--y:#f59e0b;--b:#38bdf8;--v:#a78bfa}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 header{padding:14px 16px;border-bottom:1px solid var(--ln);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
 h1{font-size:17px;margin:0}h1 span{color:var(--g)}h2{font-size:13px;margin:0 0 10px;color:var(--b);text-transform:uppercase;letter-spacing:.06em}
 .sim{font-size:12px;color:var(--y)}
@@ -32,7 +32,7 @@ ul{margin:8px 0 0;padding-left:18px;color:var(--mu);font-size:13px}
 .row{display:flex;justify-content:space-between;font-size:13px}
 .tag{display:inline-block;margin-top:6px;padding:1px 8px;border-radius:5px;font-size:12px;font-weight:700;color:#04121c}
 .up{color:var(--g)}.dn{color:var(--r)}.tg-g{background:var(--g)}.tg-r{background:var(--r)}.tg-y{background:var(--y)}.tg-b{background:var(--b)}
-.cv{position:relative;height:300px}.cv.s{height:120px;margin-top:6px}
+:root{--ch:200px}.cv{position:relative;height:var(--ch)}.cv.s{height:calc(var(--ch)*.4);margin-top:6px}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:980px;font-size:12.5px}
 th,td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}th{color:var(--mu);font-weight:600;position:sticky;top:0}
 th:first-child,td:first-child{text-align:left}tr.top td{background:rgba(34,197,94,.1)}tr.cu td{background:rgba(56,189,248,.08)}
@@ -40,11 +40,20 @@ th:first-child,td:first-child{text-align:left}tr.top td{background:rgba(34,197,9
 .f label{font-size:11px;color:var(--mu);display:block}.f input{width:100%}
 .warn{border-color:#7c2d12;background:#1c1210}.warn li{color:#fdba74}
 .bk{min-width:0}.bk td,.bk th{padding:3px 6px}.hd{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.hd div{background:var(--p2);border:1px solid var(--ln);border-radius:7px;padding:4px 10px;font-size:12px}.hd small{color:var(--mu);display:block}.lv{border-color:var(--g)!important;color:var(--g)}
+details.pn>summary,details>summary{cursor:pointer;font-weight:700;color:var(--b)}
+.hc{background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:14px}.hc.first{border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
+.hh{display:flex;gap:8px;align-items:center}.rk{color:var(--mu);font-weight:700}.tkn{font-weight:800;font-size:16px}.hh .bd{margin-left:auto;padding:2px 10px;border-radius:6px;font-weight:800;font-size:12px;color:#04121c}
+.cwn{font-size:22px;font-weight:800;margin-top:6px}.sub{color:var(--mu);font-size:12px}.pr{margin:10px 0;font-size:13px}.pb2{height:6px;background:var(--ln);border-radius:4px;overflow:hidden;margin-bottom:4px}.pb2 i{display:block;height:100%;background:var(--g)}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tri div{background:var(--bg);border-radius:8px;padding:6px 8px;text-align:center}.tri small{display:block;color:var(--mu);font-size:10px}.tri b{font-size:15px}.why{color:var(--mu);font-size:12px;margin:8px 0 6px}
 </style>
 </head>
 <body>
 <header><h1><span>▲</span> VN Stock &amp; CW Terminal</h1><div class="sim">⚠ Dữ liệu mẫu là mô phỏng, không phải giá thị trường thật. Giá tính bằng nghìn đồng.</div></header>
 <main>
+<section class="pn" style="border-color:var(--g)"><h2 style="color:var(--g);font-size:15px">🏆 3 chứng quyền có khả năng cao nhất <span id="sct" class="sim"></span></h2>
+<div class="g3" id="top3"></div>
+<details style="margin-top:10px"><summary>Bảng xếp hạng toàn bộ 11 mã CKCS đã quét</summary><div class="tw" id="scl" style="margin-top:8px"></div></details>
+<div style="color:var(--mu);font-size:12px;margin-top:8px">Tự quét 11 CKCS, chọn CW tốt nhất của từng mã (mỗi mã chỉ 1 CW) rồi xếp hạng theo điểm kỹ thuật, khả năng chạm mục tiêu trước cắt lỗ, lãi kỳ vọng, thời gian còn lại và đòn bẩy. Dữ liệu hiện là mô phỏng, chỉ để tham khảo.</div></section>
 <section class="pn">
 <div class="bar" id="gt"></div>
 <div class="bar" id="tk"></div>
@@ -61,22 +70,20 @@ th:first-child,td:first-child{text-align:left}tr.top td{background:rgba(34,197,9
 </div>
 </section>
 
-<section class="pn" style="border-color:var(--g)"><h2 style="color:var(--g)">🔎 Quét tự động toàn bộ CKCS &amp; CW · Top 3 chứng quyền tốt nhất <span id="sct" class="sim"></span></h2>
-<div class="g3" id="top3"></div><div class="tw" id="scl" style="margin-top:10px"></div>
-<div style="color:var(--mu);font-size:12px;margin-top:6px">Quét 11 mã CKCS, chọn CW tốt nhất của từng mã rồi xếp hạng theo điểm kỹ thuật + lợi nhuận kỳ vọng + thời gian còn lại + đòn bẩy. Chỉ mã có tín hiệu MUA/CHỜ MUA và CW còn ≥ 30 ngày mới "đủ điều kiện". Bấm vào mã để xem chi tiết.</div></section>
+
 <section class="g2">
 <div class="pn"><h2>Khuyến nghị CKCS <span id="tn"></span></h2><div id="rc"></div></div>
 <div class="pn"><h2>Chỉ báo kỹ thuật (6 chỉ báo + RSI)</h2><div class="g3" id="ind"></div></div>
 </section>
 
-<section class="g2"><div class="pn"><h2>Bảng giá &amp; sổ lệnh <span id="bt" class="sim"></span></h2><div id="pb"></div></div>
-<div class="pn"><h2>Sổ khớp lệnh (10 lệnh gần nhất)</h2><div id="tp"></div></div></section>
+<details class="pn"><summary>📊 Bảng giá, sổ lệnh &amp; sổ khớp lệnh (mô phỏng)</summary><div class="g2" style="margin-top:10px"><div><h2>Bảng giá &amp; sổ lệnh <span id="bt" class="sim"></span></h2><div id="pb"></div></div><div><h2>Sổ khớp lệnh (10 lệnh gần nhất)</h2><div id="tp"></div></div></div></details>
 <section class="pn"><h2>Biểu đồ giá · BB(20,2) · MA10 · MA50</h2>
+<div class="bar" style="margin-bottom:6px"><span style="color:var(--mu)">Cỡ biểu đồ:</span><button data-h="150">Gọn</button><button data-h="200" class="on">Chuẩn</button><button data-h="300">Cao</button></div>
 <div class="cv"><canvas id="c1"></canvas></div>
 <div class="cv s"><canvas id="c2"></canvas></div>
 <div class="cv s"><canvas id="c3"></canvas></div></section>
 
-<section class="pn"><h2>Chứng quyền có bảo đảm (CW)</h2>
+<details class="pn"><summary>🧾 Chi tiết CW, tùy chỉnh thông số &amp; tính khối lượng (mã đang chọn)</summary><div style="height:8px"></div>
 <div style="color:var(--mu);font-size:12px;margin-bottom:8px">Sửa thông số CW tùy chỉnh bên dưới, toàn bộ khuyến nghị cập nhật ngay. Tỷ lệ chuyển đổi: N CW đổi 1 cổ phiếu. Giá thực hiện tính bằng nghìn đồng, giá CW bằng đồng.</div>
 <div class="f" id="cf">
 <div><label>Mã CW</label><input id="kc"></div><div><label>Tổ chức phát hành</label><input id="ki"></div>
@@ -89,7 +96,7 @@ th:first-child,td:first-child{text-align:left}tr.top td{background:rgba(34,197,9
 <div class="pn" style="background:var(--p2);margin-bottom:10px"><h2>Mô phỏng kịch bản &amp; khối lượng vào lệnh (CW Top Pick)</h2>
 <div class="f"><div><label>Số ngày dự kiến nắm giữ</label><input id="hd" type="number" value="5"></div><div><label>Vốn NAV (₫)</label><input id="nav" type="number" value="100000000"></div><div><label>Rủi ro tối đa / kèo (%)</label><input id="rk" type="number" value="1" step="0.1"></div></div><div id="ps" style="margin-top:8px"></div></div>
 <div id="cwt"></div>
-<div class="tw" id="cwtb"></div></section>
+<div class="tw" id="cwtb"></div></details>
 
 <section class="pn warn"><h2 style="color:var(--y)">Cảnh báo rủi ro CW Việt Nam</h2><ul>
 <li>CW chỉ giao dịch và thanh toán theo cơ chế CW niêm yết trên HOSE (kiểu châu Âu, thanh toán bằng tiền mặt khi đáo hạn); không thể thực hiện quyền sớm.</li>
@@ -193,14 +200,14 @@ function cwDef(){const a=A;st.dirty=false;const K=r2(a.c*1.05),th=bs(a.c,K,90,a.
 function cwList(sk){const a=A,L=[],P=[.95,1,1.06,1.12,1.2],R=[2,3,4,5,8],D=[60,90,120,45,150];
 P.forEach((m,k)=>{const K=r2(a.c*m),th=bs(a.c,K,D[k],a.sg).p*1000/R[k],dt=new Date(Date.now()+D[k]*864e5);L.push({code:"C"+st.t+String(dt.getFullYear()).slice(2)+"0"+(k+1),iss:ISS[k],K,R:R[k],D:D[k],px:r10(th*1.03)})});
 const cK=+$("kk").value,cR=+$("kr").value,cD=+$("kd").value,cP=+$("kp").value;if(!sk&&cK>0&&cR>0&&cD>0&&cP>0)L.push({code:$("kc").value||"CW-TC",iss:$("ki").value||"Tùy chỉnh",K:cK,R:cR,D:cD,px:cP,cu:1});
-return L.map(w=>{const dt=new Date(Date.now()+w.D*864e5),th=bs(a.c,w.K,w.D,a.sg),thp=th.p*1000/w.R,sc=thp>0?w.px/thp:1,fp=(S,d)=>r10(bs(S,w.K,Math.max(d,1),a.sg).p*1000/w.R*sc),mo=a.c/w.K-1;
+return L.filter(w=>w.px>=300||w.cu).map(w=>{const dt=new Date(Date.now()+w.D*864e5),th=bs(a.c,w.K,w.D,a.sg),thp=th.p*1000/w.R,sc=thp>0?w.px/thp:1,fp=(S,d)=>r10(bs(S,w.K,Math.max(d,1),a.sg).p*1000/w.R*sc),mo=a.c/w.K-1;
 const be=w.K+w.px*w.R/1000,lev=th.dl*a.c*1000/(w.R*w.px),buy=Math.min(w.px,fp(a.bh,w.D)),sell=fp(a.t1,w.D-10),sell2=fp(a.t2,w.D-10),stp=fp(a.stop,w.D-5),er=sell/buy-1;
-const rank=cl(er,-1,3)*40+Math.min(w.D,90)/90*30+(lev>=3&&lev<=12?30:Math.max(0,30-Math.abs(lev-7)*3))-(be>a.t1?25:0)-(w.D<30?40:0)-(mo>.1?10:0);
+const rank=cl(er,-1,1)*40+Math.min(w.D,90)/90*30+(lev>=3&&lev<=12?30:Math.max(0,30-Math.abs(lev-7)*3))-(be>a.t1?25:0)-(w.D<30?40:0)-(mo>.1?10:0);
 let rec=a.rec=="BÁN - CHỐT LỜI"?"BÁN - CHỐT LỜI":(a.rec=="MUA"||a.rec=="CHỜ MUA")&&w.D>=30?(a.rec=="MUA"&&rank>=60?"MUA":"CHỜ MUA"):"ĐỨNG NGOÀI";
 return{...w,fp,dl:th.dl,theta:(bs(a.c,w.K,Math.max(w.D-1,1),a.sg).p-th.p)*1000/w.R*sc,dt,stt:mo>.02?"ITM":Math.abs(mo)<=.02?"ATM":"OTM",be,lev,buy,sell,sell2,stp,er,rank,rec}}).sort((x,y)=>y.rank-x.rank)}
 function renderCW(){const L=cwList(),a=A,tp=L[0],cs=x=>x=="MUA"?"up":x=="CHỜ MUA"?"":x=="BÁN - CHỐT LỜI"?"dn":"";
 const ok=a.rec=="MUA"||a.rec=="CHỜ MUA";
-$("cwt").innerHTML=`<div class="pn" style="background:var(--p2);margin-bottom:10px;border-color:${ok?"var(--g)":"var(--ln)"}"><h2 style="color:var(--g)">★ CW có khả năng cao nhất (Top Pick)</h2>${ok?`<b style="font-size:16px">${tp.code}</b> · ${tp.iss} · ${tp.stt} · X=${f2(tp.K)} · ${tp.R}:1 · còn ${tp.D} ngày<br>Mua quanh <b class="up">${vn(tp.buy)}₫</b> · Chốt lời <b class="up">${vn(tp.sell)}₫</b> – ${vn(tp.sell2)}₫ · Cắt lỗ <b class="dn">${vn(tp.stp)}₫</b> · Hòa vốn CKCS ${f2(tp.be)} · Đòn bẩy HQ ${f2(tp.lev)}x<br><span style="color:var(--mu);font-size:12px">Xếp hạng dựa trên điểm kỹ thuật ${a.s>0?"+":""}${a.s} của ${st.t} (${a.rec}), lợi nhuận kỳ vọng tới mục tiêu 1 (${f2(tp.er*100)}%), thời gian còn lại và đòn bẩy.</span>`:`<span class="dn">Tín hiệu CKCS đang là "${a.rec}": chưa nên mở vị thế CW mới. Bảng dưới chỉ để theo dõi.</span>`}</div>`;
+$("cwt").innerHTML=`<div class="pn" style="background:var(--p2);margin-bottom:10px;border-color:${ok?"var(--g)":"var(--ln)"}"><h2 style="color:var(--g)">★ CW tốt nhất của mã ${st.t}</h2>${ok?`<b style="font-size:16px">${tp.code}</b> · ${tp.iss} · ${tp.stt} · X=${f2(tp.K)} · ${tp.R}:1 · còn ${tp.D} ngày<br>Mua quanh <b class="up">${vn(tp.buy)}₫</b> · Chốt lời <b class="up">${vn(tp.sell)}₫</b> – ${vn(tp.sell2)}₫ · Cắt lỗ <b class="dn">${vn(tp.stp)}₫</b> · Hòa vốn CKCS ${f2(tp.be)} · Đòn bẩy HQ ${f2(tp.lev)}x<br><span style="color:var(--mu);font-size:12px">Xếp hạng dựa trên điểm kỹ thuật ${a.s>0?"+":""}${a.s} của ${st.t} (${a.rec}), lợi nhuận kỳ vọng tới mục tiêu 1 (${f2(tp.er*100)}%), thời gian còn lại và đòn bẩy.</span>`:`<span class="dn">Tín hiệu CKCS đang là "${a.rec}": chưa nên mở vị thế CW mới. Bảng dưới chỉ để theo dõi.</span>`}</div>`;
 $("cwtb").innerHTML=`<table><tr><th>Mã CW</th><th>TCPH</th><th>Giá TH X</th><th>TLCĐ</th><th>Ngày GD cuối</th><th>Còn</th><th>ITM/ATM/OTM</th><th>Hòa vốn</th><th>Đòn bẩy HQ</th><th>Delta</th><th>Theta/ngày (₫)</th><th>Giá CW (₫)</th><th>Mua ≤ (₫)</th><th>Chốt lời (₫)</th><th>Cắt lỗ (₫)</th><th>Khuyến nghị</th></tr>`+L.map((w,k)=>`<tr class="${k==0&&ok?"top":""} ${w.cu?"cu":""}"><td>${k==0&&ok?"★ ":""}${w.code}${w.cu?" (TC)":""}</td><td>${w.iss}</td><td>${f2(w.K)}</td><td>${w.R}:1</td><td>${w.dt.toLocaleDateString("vi-VN")}</td><td class="${w.D<30?"dn":""}">${w.D}${w.D<30?" ⚠":""}</td><td>${w.stt}</td><td>${f2(w.be)}</td><td>${f2(w.lev)}x</td><td>${f2(w.dl)}</td><td class="dn">${vn(w.theta)}</td><td>${vn(w.px)}</td><td class="up">${vn(w.buy)}</td><td class="up">${vn(w.sell)}</td><td class="dn">${vn(w.stp)}</td><td class="${cs(w.rec)}"><b>${w.rec}</b></td></tr>`).join("")+"</table>";renderPS(L)}
 
 let tape=[],lvT=null;
@@ -224,12 +231,16 @@ if(u){const ks=Object.keys(store),rs=await Promise.all(ks.map(t=>fetchT(t,u)));l
 if(ok){st.data=store[st.t];$("ta").value=st.data.map(x=>[x.o,x.h,x.l,x.c,x.v].join(",")).join("\n");$("ls").textContent="● DỮ LIỆU THẬT "+ok+"/"+ks.length+" mã · "+tm;tape=[];run(false);return}}
 for(const t in store){const d=store[t],n=d.length,q=d[n-1],ref=d[n-2].c,p=r2(cl(q.c+Math.round((Math.random()-.5)*3)*tk(q.c),ref*.93,ref*1.07)),v=100*Math.round(10+Math.random()*190);q.c=p;q.h=Math.max(q.h,p);q.l=Math.min(q.l,p);q.v+=v;if(t==st.t)tape.unshift({t:new Date(),p,ch:p-(tape[0]?tape[0].p:ref),v})}
 tape=tape.slice(0,10);$("ls").textContent="◐ TICK MÔ PHỎNG · "+tm+(u?" (không tải được URL)":" (chưa có nguồn thật)");run(false)}
-function scan(){const sv=[st.data,st.t,A],out=[];try{for(const t of Object.keys(store)){st.t=t;st.data=store[t];A=an();const b=cwList(1)[0];out.push({t,a:A,b,fin:A.s*.5+b.rank*.5,ok:(A.rec=="MUA"||A.rec=="CHỜ MUA")&&b.D>=30&&b.rec!="ĐỨNG NGOÀI"})}}finally{st.data=sv[0];st.t=sv[1];A=sv[2]}return out}
+function scan(){const sv=[st.data,st.t,A],out=[];try{for(const t of Object.keys(store)){st.t=t;st.data=store[t];A=an();const a=A,b=cwList(1)[0],sq=a.sg*Math.sqrt(10/252),hit=2*(1-N(Math.max(Math.log(a.t1/a.c),1e-4)/sq)),sp=2*(1-N(Math.max(Math.log(a.c/a.stop),1e-4)/sq)),pr=cl(hit/(hit+sp)+a.s/100*.15,.05,.8);
+out.push({t,a,b,pr,fin:a.s*.4+b.rank*.3+pr*30,ok:(a.rec=="MUA"||a.rec=="CHỜ MUA")&&b.D>=30&&b.rec!="ĐỨNG NGOÀI"&&pr>=.5})}}finally{st.data=sv[0];st.t=sv[1];A=sv[2]}return out}
 function renderScan(){const o=scan().sort((x,y)=>y.fin-x.fin),el=o.filter(x=>x.ok),top=[...el,...o.filter(x=>!x.ok)].slice(0,3),rc=x=>x=="MUA"?"up":x=="BÁN - CHỐT LỜI"?"dn":"";
 $("sct").textContent="· quét "+o.length+" mã · "+el.length+" mã đủ điều kiện · "+new Date().toLocaleTimeString("vi-VN");
-const rw=(l,v,c)=>`<div class="row"><span style="color:var(--mu)">${l}</span><b class="${c||""}">${v}</b></div>`;
-$("top3").innerHTML=top.map((x,k)=>{const b=x.b;return `<div class="card" style="border-color:${x.ok?"var(--g)":"var(--ln)"}"><h3><span>#${k+1} · CKCS ${x.t}</span><span class="${x.ok?"up":""}">${x.ok?b.rec:"THEO DÕI (chưa đủ tín hiệu)"}</span></h3><div style="font-size:17px;font-weight:800">${b.code}</div>${rw("TCPH · "+b.stt+" · "+b.R+":1","còn "+b.D+" ngày")}${rw("CKCS",x.a.rec+" ("+(x.a.s>0?"+":"")+x.a.s+")",rc(x.a.rec))}${rw("Giá CW hiện tại",vn(b.px)+"₫")}${rw("Mua ≤",vn(b.buy)+"₫","up")}${rw("Chốt lời",vn(b.sell)+" – "+vn(b.sell2)+"₫","up")}${rw("Cắt lỗ",vn(b.stp)+"₫","dn")}${rw("Lãi kỳ vọng · Đòn bẩy",f2(b.er*100)+"% · "+f2(b.lev)+"x")}<button data-t="${x.t}" style="margin-top:6px;width:100%">Xem chi tiết ${x.t}</button></div>`}).join("");
-$("scl").innerHTML=`<table class="bk"><tr><th>CKCS</th><th>Giá</th><th>Điểm KT</th><th>Khuyến nghị CKCS</th><th>CW tốt nhất</th><th>Còn</th><th>Lãi kỳ vọng</th><th>Điểm xếp hạng</th></tr>${o.map(x=>`<tr data-t="${x.t}" style="cursor:pointer" class="${top.includes(x)&&x.ok?"top":""}"><td>${x.t}</td><td>${f2(x.a.c)}</td><td class="${x.a.s>=0?"up":"dn"}">${x.a.s>0?"+":""}${x.a.s}</td><td class="${rc(x.a.rec)}">${x.a.rec}</td><td>${x.b.code}</td><td>${x.b.D}</td><td>${f2(x.b.er*100)}%</td><td>${f2(x.fin)}</td></tr>`).join("")}</table>`}
+$("top3").innerHTML=top.map((x,k)=>{const b=x.b,why=x.a.R.filter(r=>r[0]=="+").slice(0,3).map(r=>r.split(" · ")[1]).join(" · ")||"Chưa có tín hiệu tích cực rõ ràng",pc=Math.round(x.pr*100);
+return `<div class="hc ${k==0&&x.ok?"first":""}"><div class="hh"><span class="rk">#${k+1}</span><span class="tkn">CKCS ${x.t}</span><span class="bd ${x.ok?(b.rec=="MUA"?"MUA":"CHO"):"OUT"}">${x.ok?b.rec:"THEO DÕI"}</span></div><div class="cwn">${b.code}</div><div class="sub">${b.iss} · ${b.stt} · X ${f2(b.K)} · ${b.R}:1 · còn ${b.D} ngày · giá CW ${vn(b.px)}₫</div>
+<div class="pr"><div class="pb2"><i style="width:${pc}%"></i></div><b>${pc}%</b> khả năng chạm mục tiêu 1 trước cắt lỗ · lãi nếu chạm MT1 <b>${f2(b.er*100)}%</b> · đòn bẩy <b>${f2(b.lev)}x</b></div>
+<div class="tri"><div><small>MUA ≤ (₫)</small><b class="up">${vn(b.buy)}</b></div><div><small>CHỐT LỜI (₫)</small><b class="up">${vn(b.sell)}</b></div><div><small>CẮT LỖ (₫)</small><b class="dn">${vn(b.stp)}</b></div></div>
+<div class="why">CKCS ${x.a.rec} (${x.a.s>0?"+":""}${x.a.s}): ${why}</div><button data-t="${x.t}" style="width:100%">Xem chi tiết ${x.t}</button></div>`}).join("");
+$("scl").innerHTML=`<table class="bk"><tr><th>CKCS</th><th>Giá</th><th>Điểm KT</th><th>Khuyến nghị CKCS</th><th>CW tốt nhất</th><th>Còn</th><th>Khả năng</th><th>Lãi nếu chạm MT1</th><th>Xếp hạng</th></tr>${o.map(x=>`<tr data-t="${x.t}" style="cursor:pointer" class="${top.includes(x)&&x.ok?"top":""}"><td>${x.t}</td><td>${f2(x.a.c)}</td><td class="${x.a.s>=0?"up":"dn"}">${x.a.s>0?"+":""}${x.a.s}</td><td class="${rc(x.a.rec)}">${x.a.rec}</td><td>${x.b.code}</td><td>${x.b.D}</td><td>${Math.round(x.pr*100)}%</td><td>${f2(x.b.er*100)}%</td><td>${f2(x.fin)}</td></tr>`).join("")}</table>`}
 function goT(e){const t=e.target.closest("[data-t]");if(!t)return;st.t=t.dataset.t;st.g="Tất cả";nav();load();window.scrollTo({top:$("tk").offsetTop-10,behavior:"smooth"})}
 $("top3").onclick=goT;$("scl").onclick=goT;
 function lvStart(){clearInterval(lvT);lvT=null;if(st.live){lvT=setInterval(pull,+$("lvs").value);pull()}}
@@ -251,6 +262,7 @@ $("ap").onclick=()=>{const d=parse($("ta").value);if(d.length<60){$("er").textCo
 $("kx").onclick=()=>{cwDef();renderCW()};
 $("lv").onclick=()=>{st.live=!st.live;$("lv").textContent=st.live?"● Live: Bật":"● Live: Tắt";$("lv").classList.toggle("lv",st.live);if(!st.live)$("ls").textContent="";lvStart()};
 $("lvs").onchange=lvStart;
+document.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-h]").forEach(x=>x.classList.remove("on"));b.classList.add("on");document.documentElement.style.setProperty("--ch",b.dataset.h+"px")});
 Object.values(G).flat().forEach((t,k)=>store[t]=gen(t,["up","sq","pb","wk"][k%4]));
 nav();load();$("lvs").value="5000";$("lv").onclick();
 </script>
