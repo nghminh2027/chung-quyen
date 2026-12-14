@@ -61,6 +61,9 @@ th:first-child,td:first-child{text-align:left}tr.top td{background:rgba(34,197,9
 </div>
 </section>
 
+<section class="pn" style="border-color:var(--g)"><h2 style="color:var(--g)">🔎 Quét tự động toàn bộ CKCS &amp; CW · Top 3 chứng quyền tốt nhất <span id="sct" class="sim"></span></h2>
+<div class="g3" id="top3"></div><div class="tw" id="scl" style="margin-top:10px"></div>
+<div style="color:var(--mu);font-size:12px;margin-top:6px">Quét 11 mã CKCS, chọn CW tốt nhất của từng mã rồi xếp hạng theo điểm kỹ thuật + lợi nhuận kỳ vọng + thời gian còn lại + đòn bẩy. Chỉ mã có tín hiệu MUA/CHỜ MUA và CW còn ≥ 30 ngày mới "đủ điều kiện". Bấm vào mã để xem chi tiết.</div></section>
 <section class="g2">
 <div class="pn"><h2>Khuyến nghị CKCS <span id="tn"></span></h2><div id="rc"></div></div>
 <div class="pn"><h2>Chỉ báo kỹ thuật (6 chỉ báo + RSI)</h2><div class="g3" id="ind"></div></div>
@@ -187,9 +190,9 @@ const c3=new Chart($("c3"),{data:{labels:lb,datasets:[{type:"bar",label:"Histogr
 ch=[c1,c2,c3]}
 
 function cwDef(){const a=A;st.dirty=false;const K=r2(a.c*1.05),th=bs(a.c,K,90,a.sg).p*1000/4;$("kc").value="C"+st.t+"CUSTOM";$("ki").value="Tùy chỉnh";$("kk").value=K;$("kr").value=4;$("kd").value=90;$("kp").value=r10(th*1.03)}
-function cwList(){const a=A,L=[],P=[.95,1,1.06,1.12,1.2],R=[2,3,4,5,8],D=[60,90,120,45,150];
+function cwList(sk){const a=A,L=[],P=[.95,1,1.06,1.12,1.2],R=[2,3,4,5,8],D=[60,90,120,45,150];
 P.forEach((m,k)=>{const K=r2(a.c*m),th=bs(a.c,K,D[k],a.sg).p*1000/R[k],dt=new Date(Date.now()+D[k]*864e5);L.push({code:"C"+st.t+String(dt.getFullYear()).slice(2)+"0"+(k+1),iss:ISS[k],K,R:R[k],D:D[k],px:r10(th*1.03)})});
-const cK=+$("kk").value,cR=+$("kr").value,cD=+$("kd").value,cP=+$("kp").value;if(cK>0&&cR>0&&cD>0&&cP>0)L.push({code:$("kc").value||"CW-TC",iss:$("ki").value||"Tùy chỉnh",K:cK,R:cR,D:cD,px:cP,cu:1});
+const cK=+$("kk").value,cR=+$("kr").value,cD=+$("kd").value,cP=+$("kp").value;if(!sk&&cK>0&&cR>0&&cD>0&&cP>0)L.push({code:$("kc").value||"CW-TC",iss:$("ki").value||"Tùy chỉnh",K:cK,R:cR,D:cD,px:cP,cu:1});
 return L.map(w=>{const dt=new Date(Date.now()+w.D*864e5),th=bs(a.c,w.K,w.D,a.sg),thp=th.p*1000/w.R,sc=thp>0?w.px/thp:1,fp=(S,d)=>r10(bs(S,w.K,Math.max(d,1),a.sg).p*1000/w.R*sc),mo=a.c/w.K-1;
 const be=w.K+w.px*w.R/1000,lev=th.dl*a.c*1000/(w.R*w.px),buy=Math.min(w.px,fp(a.bh,w.D)),sell=fp(a.t1,w.D-10),sell2=fp(a.t2,w.D-10),stp=fp(a.stop,w.D-5),er=sell/buy-1;
 const rank=cl(er,-1,3)*40+Math.min(w.D,90)/90*30+(lev>=3&&lev<=12?30:Math.max(0,30-Math.abs(lev-7)*3))-(be>a.t1?25:0)-(w.D<30?40:0)-(mo>.1?10:0);
@@ -214,15 +217,24 @@ $("bt").textContent="· "+st.t+" · sổ lệnh mô phỏng";
 $("pb").innerHTML=`<div class="hd"><div><small>Giá khớp</small><b class="${cs}">${f2(c)} (${ch>=0?"+":""}${f2(ch)} / ${f2(ch/ref*100)}%)</b></div><div><small>Trần / TC / Sàn</small><b><span style="color:var(--v)">${f2(ref*1.07)}</span> / <span style="color:var(--y)">${f2(ref)}</span> / <span style="color:var(--b)">${f2(ref*.93)}</span></b></div><div><small>KL phiên</small><b>${vn(q.v)}</b></div><div><small>Cao / Thấp</small><b>${f2(q.h)} / ${f2(q.l)}</b></div><div><small>Bước giá</small><b>${f2(ts)}</b></div><div><small>Dư mua / bán (3 bước)</small><b>${vn(tb)} / ${vn(ta)}</b></div></div><table class="bk"><tr><th>Giá mua</th><th>KL mua</th><th>Giá bán</th><th>KL bán</th></tr>${bid}</table>`;
 let cum=0;const T=tape.slice().reverse().map(x=>{cum+=x.v;return{...x,cum}}).reverse();
 $("tp").innerHTML=`<table class="bk"><tr><th>Giờ</th><th>Giá khớp</th><th>+/-</th><th>KL</th><th>Lũy kế</th></tr>${T.map(x=>`<tr><td>${x.t.toLocaleTimeString("vi-VN")}</td><td class="${x.ch>=0?"up":"dn"}">${f2(x.p)}</td><td>${x.ch>=0?"+":""}${f2(x.ch)}</td><td>${vn(x.v)}</td><td>${vn(x.cum)}</td></tr>`).join("")}</table>`}
-async function pull(){const u=$("lu").value.trim().replace("{MA}",st.t),tm=new Date().toLocaleTimeString("vi-VN");
-if(u){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw 0;const tx=await r.text();let d;try{d=JSON.parse(tx).map(x=>Array.isArray(x)?{o:x[0],h:x[1],l:x[2],c:x[3],v:x[4]}:x)}catch(e){d=parse(tx)}
-if(d.length>=60&&d.every(x=>isFinite(x.c))){st.data=d;$("ta").value=d.map(x=>[x.o,x.h,x.l,x.c,x.v].join(",")).join("\n");$("ls").textContent="● DỮ LIỆU THẬT · "+tm;tape=[];run(false);return}}catch(e){}}
-const n=st.data.length,q=st.data[n-1],ref=st.data[n-2].c,p=r2(cl(q.c+Math.round((Math.random()-.5)*3)*tk(q.c),ref*.93,ref*1.07)),v=100*Math.round(10+Math.random()*190);
-q.c=p;q.h=Math.max(q.h,p);q.l=Math.min(q.l,p);q.v+=v;tape.unshift({t:new Date(),p,ch:p-(tape[0]?tape[0].p:ref),v});tape=tape.slice(0,10);
-$("ls").textContent="◐ TICK MÔ PHỎNG · "+tm+(u?" (không tải được URL)":" (chưa có nguồn thật)");run(false)}
+const store={};
+async function fetchT(t,u){try{const r=await fetch(u.replace("{MA}",t),{cache:"no-store"});if(!r.ok)return null;const tx=await r.text();let d;try{d=JSON.parse(tx).map(x=>Array.isArray(x)?{o:x[0],h:x[1],l:x[2],c:x[3],v:x[4]}:x)}catch(e){d=parse(tx)}return d.length>=60&&d.every(x=>isFinite(x.c))?d:null}catch(e){return null}}
+async function pull(){const u=$("lu").value.trim(),tm=new Date().toLocaleTimeString("vi-VN");
+if(u){const ks=Object.keys(store),rs=await Promise.all(ks.map(t=>fetchT(t,u)));let ok=0;rs.forEach((d,k)=>{if(d){store[ks[k]]=d;ok++}});
+if(ok){st.data=store[st.t];$("ta").value=st.data.map(x=>[x.o,x.h,x.l,x.c,x.v].join(",")).join("\n");$("ls").textContent="● DỮ LIỆU THẬT "+ok+"/"+ks.length+" mã · "+tm;tape=[];run(false);return}}
+for(const t in store){const d=store[t],n=d.length,q=d[n-1],ref=d[n-2].c,p=r2(cl(q.c+Math.round((Math.random()-.5)*3)*tk(q.c),ref*.93,ref*1.07)),v=100*Math.round(10+Math.random()*190);q.c=p;q.h=Math.max(q.h,p);q.l=Math.min(q.l,p);q.v+=v;if(t==st.t)tape.unshift({t:new Date(),p,ch:p-(tape[0]?tape[0].p:ref),v})}
+tape=tape.slice(0,10);$("ls").textContent="◐ TICK MÔ PHỎNG · "+tm+(u?" (không tải được URL)":" (chưa có nguồn thật)");run(false)}
+function scan(){const sv=[st.data,st.t,A],out=[];try{for(const t of Object.keys(store)){st.t=t;st.data=store[t];A=an();const b=cwList(1)[0];out.push({t,a:A,b,fin:A.s*.5+b.rank*.5,ok:(A.rec=="MUA"||A.rec=="CHỜ MUA")&&b.D>=30&&b.rec!="ĐỨNG NGOÀI"})}}finally{st.data=sv[0];st.t=sv[1];A=sv[2]}return out}
+function renderScan(){const o=scan().sort((x,y)=>y.fin-x.fin),el=o.filter(x=>x.ok),top=[...el,...o.filter(x=>!x.ok)].slice(0,3),rc=x=>x=="MUA"?"up":x=="BÁN - CHỐT LỜI"?"dn":"";
+$("sct").textContent="· quét "+o.length+" mã · "+el.length+" mã đủ điều kiện · "+new Date().toLocaleTimeString("vi-VN");
+const rw=(l,v,c)=>`<div class="row"><span style="color:var(--mu)">${l}</span><b class="${c||""}">${v}</b></div>`;
+$("top3").innerHTML=top.map((x,k)=>{const b=x.b;return `<div class="card" style="border-color:${x.ok?"var(--g)":"var(--ln)"}"><h3><span>#${k+1} · CKCS ${x.t}</span><span class="${x.ok?"up":""}">${x.ok?b.rec:"THEO DÕI (chưa đủ tín hiệu)"}</span></h3><div style="font-size:17px;font-weight:800">${b.code}</div>${rw("TCPH · "+b.stt+" · "+b.R+":1","còn "+b.D+" ngày")}${rw("CKCS",x.a.rec+" ("+(x.a.s>0?"+":"")+x.a.s+")",rc(x.a.rec))}${rw("Giá CW hiện tại",vn(b.px)+"₫")}${rw("Mua ≤",vn(b.buy)+"₫","up")}${rw("Chốt lời",vn(b.sell)+" – "+vn(b.sell2)+"₫","up")}${rw("Cắt lỗ",vn(b.stp)+"₫","dn")}${rw("Lãi kỳ vọng · Đòn bẩy",f2(b.er*100)+"% · "+f2(b.lev)+"x")}<button data-t="${x.t}" style="margin-top:6px;width:100%">Xem chi tiết ${x.t}</button></div>`}).join("");
+$("scl").innerHTML=`<table class="bk"><tr><th>CKCS</th><th>Giá</th><th>Điểm KT</th><th>Khuyến nghị CKCS</th><th>CW tốt nhất</th><th>Còn</th><th>Lãi kỳ vọng</th><th>Điểm xếp hạng</th></tr>${o.map(x=>`<tr data-t="${x.t}" style="cursor:pointer" class="${top.includes(x)&&x.ok?"top":""}"><td>${x.t}</td><td>${f2(x.a.c)}</td><td class="${x.a.s>=0?"up":"dn"}">${x.a.s>0?"+":""}${x.a.s}</td><td class="${rc(x.a.rec)}">${x.a.rec}</td><td>${x.b.code}</td><td>${x.b.D}</td><td>${f2(x.b.er*100)}%</td><td>${f2(x.fin)}</td></tr>`).join("")}</table>`}
+function goT(e){const t=e.target.closest("[data-t]");if(!t)return;st.t=t.dataset.t;st.g="Tất cả";nav();load();window.scrollTo({top:$("tk").offsetTop-10,behavior:"smooth"})}
+$("top3").onclick=goT;$("scl").onclick=goT;
 function lvStart(){clearInterval(lvT);lvT=null;if(st.live){lvT=setInterval(pull,+$("lvs").value);pull()}}
-function setData(d){st.data=d;$("ta").value=d.map(x=>[x.o,x.h,x.l,x.c,x.v].join(",")).join("\n");run(true)}
-function run(reset){A=an();renderRec();renderInd();renderCharts();renderBoard();if(reset||!$("kk").value)cwDef();renderCW()}
+function setData(d){st.data=d;store[st.t]=d;$("ta").value=d.map(x=>[x.o,x.h,x.l,x.c,x.v].join(",")).join("\n");run(true)}
+function run(reset){A=an();renderRec();renderInd();renderCharts();renderBoard();renderScan();if(reset||!$("kk").value)cwDef();renderCW()}
 function load(){tape=[];setData(gen(st.t,st.sc))}
 function nav(){$("gt").innerHTML=["Tất cả",...Object.keys(G)].map(g=>`<button class="${g==st.g?"on":""}" data-g="${g}">${g}</button>`).join("");
 const l=st.g=="Tất cả"?Object.values(G).flat():G[st.g];if(!l.includes(st.t))st.t=l[0];
@@ -234,12 +246,13 @@ $("sc").onchange=e=>{st.sc=e.target.value;load()};
 $("mC").onclick=()=>{st.mode="candle";$("mC").className="on";$("mL").className="";renderCharts()};
 $("mL").onclick=()=>{st.mode="line";$("mL").className="on";$("mC").className="";renderCharts()};
 $("tgl").onclick=()=>{const e=$("ed");e.style.display=e.style.display=="none"?"block":"none"};
-$("ap").onclick=()=>{const d=parse($("ta").value);if(d.length<60){$("er").textContent="Cần tối thiểu 60 phiên hợp lệ (hiện có "+d.length+").";return}$("er").textContent="";st.data=d;run(true)};
+$("ap").onclick=()=>{const d=parse($("ta").value);if(d.length<60){$("er").textContent="Cần tối thiểu 60 phiên hợp lệ (hiện có "+d.length+").";return}$("er").textContent="";st.data=d;store[st.t]=d;run(true)};
 ["kc","ki","kk","kr","kd","kp","hd","nav","rk"].forEach(id=>$(id).addEventListener("input",()=>{st.dirty=true;renderCW()}));
 $("kx").onclick=()=>{cwDef();renderCW()};
 $("lv").onclick=()=>{st.live=!st.live;$("lv").textContent=st.live?"● Live: Bật":"● Live: Tắt";$("lv").classList.toggle("lv",st.live);if(!st.live)$("ls").textContent="";lvStart()};
 $("lvs").onchange=lvStart;
-nav();load();
+Object.values(G).flat().forEach((t,k)=>store[t]=gen(t,["up","sq","pb","wk"][k%4]));
+nav();load();$("lvs").value="5000";$("lv").onclick();
 </script>
 </body>
 </html>
